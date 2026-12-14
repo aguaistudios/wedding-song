@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>錄音同步計時</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 錄音室控台，清楚、果斷，一眼看懂還剩多久
@@ -266,15 +267,20 @@ body.as-eng:not(.running) .engwait{display:block}
 .hist{margin-top:22px}
 .hist h2{font-size:18px;margin:0 0 8px}
 .hist ol{list-style:none;margin:0;padding:0}
-.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hist .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist .d{grid-column:1;font-size:13px;color:var(--mute)}
 .hist .t{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:20px;font-weight:600;white-space:nowrap}
 .hist .t.bad{color:var(--r)}.hist .t.ok{color:var(--g)}
+.hist .x{grid-row:1/3;grid-column:3;align-self:center;min-height:36px;min-width:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--mute);font-size:14px;white-space:nowrap}
+.hist .x.arm{background:var(--r);border-color:var(--r);color:#fff}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hhead button{min-height:32px;padding:0 12px;border-radius:9px;font-size:13px;border:1px solid var(--line);background:none;color:var(--mute)}
+.hhead button.arm{background:var(--r);border-color:var(--r);color:#fff}
 .empty{color:var(--mute);font-size:14px}
 </style>
 <section class="hist">
-  <h2>最近紀錄</h2>
+  <div class="hhead"><h2>最近紀錄</h2><button id="hclr">全部清除</button></div>
   <ol id="hist"><li class="empty">還沒有紀錄。按「結束並記錄」後會出現在這裡，兩邊都看得到。</li></ol>
 </section>
 </div>
@@ -370,6 +376,47 @@ body.as-dir .hist h2{font-size:13px;color:var(--mute);font-weight:600}
 body.as-dir .hist ol{background:var(--panel);border-radius:14px;padding:0 16px}
 body.as-dir .hist li:last-child{border-bottom:0}
 body.as-dir.over .line,body.as-dir.over .pipb{background:rgba(0,0,0,.3)}
+</style>
+<style>
+/* 錄音室畫面：粉嫩可愛版（客戶多為女生），字體粉圓＋Fredoka */
+body.as-eng{--bg:#fff5f7;--panel:#ffffff;--ink:#5b3a4a;--mute:#9c7584;--line:#f6d3dc;--g:#22b07d;--a:#f28c28;--r:#ff4f6d;
+  font-family:"Huninn","Fredoka","Noto Sans TC",system-ui,sans-serif;background:#fff5f7;color:#5b3a4a}
+body.as-eng .num{font-family:"Fredoka","Huninn",sans-serif;font-variant-numeric:tabular-nums}
+body.as-eng .top{border-bottom:2px dashed #f4b6c6}
+body.as-eng .top h1{font-weight:400;font-size:24px;color:#5b3a4a}
+body.as-eng .badge{background:#ff8fab;color:#fff;border-radius:999px;padding:4px 14px;font-weight:400;font-size:15px}
+body.as-eng .sync{color:#9c7584}
+body.as-eng .sound{background:#ffd6e0;color:#a8325a;border-radius:999px;font-weight:400;font-family:inherit;box-shadow:0 4px 0 #f6b3c5}
+body.as-eng .lamp{border-radius:999px;font-weight:400;font-size:22px;padding:8px 28px;box-shadow:0 5px 0 rgba(91,58,74,.12)}
+body.as-eng.rec .lamp{background:#22b07d;color:#fff}
+body.as-eng.buf .lamp{background:#ffb35c;color:#5b2a00}
+body.as-eng .big{font-weight:600;color:#5b3a4a;letter-spacing:-.01em}
+body.as-eng.buf .big{color:#e07a12}
+body.as-eng .next{font-weight:400}
+body.as-eng .next small{color:#9c7584}
+body.as-eng.rec .next{color:#5b3a4a}body.as-eng.buf .next{color:#c4600a}
+body.as-eng .pipb{border-radius:999px;border:2px dashed #f4b6c6;color:#a8325a;background:#fff;font-family:inherit;font-weight:400}
+body.as-eng .logic{border-radius:22px;border:2px solid #f6d3dc}
+body.as-eng .logic summary{font-weight:400!important}
+body.as-eng .reqb p{font-weight:400;font-size:22px;color:#fff}
+body.as-eng .big{font-size:clamp(80px,min(28vw,30vh),260px)}
+body.as-eng .reqb button{font-family:inherit;font-weight:400;font-size:19px;white-space:nowrap;padding:0 6px;border-radius:22px;background:#fff;color:#c9184a;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+body.as-eng .reqb button.help{background:#ffe066;color:#5b3a4a}
+body.as-eng .reqb button.done{background:#22b07d;color:#fff;border-radius:999px;font-size:30px;box-shadow:0 6px 0 #148a5f,0 0 0 4px #fff}
+body.as-eng .nb{font-family:"Huninn","Fredoka",sans-serif;border-radius:0 0 30px 30px}
+body.as-eng .nb b,body.as-eng .nb span{font-weight:400}
+body.as-eng .nb.c-note{background:#a78bfa;animation:none}
+body.as-eng .nb.c-buf{background:#ffb35c;color:#5b2a00}
+body.as-eng .nb.c-good{background:#22b07d}
+body.as-eng .nb.c-over{background:#ff4f6d;animation:cuteflash 1s step-end infinite}
+@keyframes cuteflash{0%,100%{background:#ff4f6d}50%{background:#c9184a}}
+body.as-eng .toast{background:#5b3a4a;border-radius:999px;font-family:inherit}
+body.as-eng.over{animation:cuteflash 1s step-end infinite}
+body.as-eng.over::before,body.as-eng.over::after{background:repeating-linear-gradient(45deg,#fff 0 16px,#ffb3c6 16px 32px)}
+body.as-eng.over .lamp{background:#fff;color:#c9184a;font-size:24px}
+body.as-eng.over .big,body.as-eng.over .next,body.as-eng.over .top h1{color:#fff}
+body.as-eng.over .next small,body.as-eng.over .sync{color:#ffe3ea}
+body.as-eng.over .top{border-bottom-color:#ffd0dc}
 </style>
 <script>
 {
@@ -642,25 +689,27 @@ function drawPip(){if(!pv)return;
   fit(st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中',450,role==='eng'?32:40,240)}
 setInterval(drawPip,500);
 let dpw=null;
-const DPCSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;transition:background .2s}#l{font-weight:700;font-size:20px}#t{font-weight:700;font-size:min(30vw,26vh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#n{font-weight:600;font-size:min(7vw,7vh)}#k{display:none;margin-top:6px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#k.show{display:block}#q{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}#q.show{display:flex}#q button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#7a120c;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#q button.h{background:#ffd400;color:#111}#q button.dn{flex-basis:100%;min-height:52px;font-size:20px;background:#23a866;color:#fff}#qs{font-size:13px;font-weight:600}';
+const DPCSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Huninn","Fredoka",-apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;transition:background .2s}#l{font-weight:700;font-size:20px}#t{font-family:"Fredoka","Huninn",sans-serif;font-weight:600;font-size:min(30vw,26vh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#n{font-weight:600;font-size:min(7vw,7vh)}#k{display:none;margin-top:6px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#k.show{display:block}#q{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}#q.show{display:flex}#q button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#7a120c;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#q button.h{background:#ffd400;color:#111}#snd{display:none;margin-top:8px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#e8970a;color:#1a1200;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#snd.show{display:block}#q button.dn{flex-basis:100%;min-height:52px;font-size:20px;background:#23a866;color:#fff}#qs{font-size:13px;font-weight:600}';
 function drawDocPip(){if(!dpw)return;const d=dpw.document,B=d.body,b=document.body.classList,over=b.contains('over'),fl=Math.floor(now()/500)%2,al=$('alarm').classList.contains('show');
-  let bg=b.contains('rec')?'#23a866':b.contains('buf')?'#e8970a':over?(fl?'#7a120c':'#e0352b'):'#2a2e33',fg=b.contains('buf')?'#1a1200':'#fff',l=$('lamp').textContent,t=$('big').textContent,n=st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中';
+  const cute=role==='eng';let bg=b.contains('rec')?(cute?'#22b07d':'#23a866'):b.contains('buf')?(cute?'#ffb35c':'#e8970a'):over?(cute?(fl?'#c9184a':'#ff4f6d'):(fl?'#7a120c':'#e0352b')):(cute?'#ffd6e0':'#2a2e33'),fg=b.contains('buf')?(cute?'#5b2a00':'#1a1200'):(!st&&cute)?'#5b3a4a':'#fff',l=$('lamp').textContent,t=$('big').textContent,n=st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中';
   if(noteOn&&!al){const c=noteOn.cls;bg=c==='over'?(fl?'#7a120c':'#e0352b'):c==='buf'?'#e8970a':c==='good'?'#23a866':(fl?'#2f2490':'#5b4bd8');fg=c==='buf'?'#1a1200':'#fff';l=noteOn.h;n=noteOn.t;t=''}
   if(al){const c=$('alarm').className;bg=/n-note/.test(c)?(fl?'#2f2490':'#5b4bd8'):/n-good/.test(c)?'#23a866':/(n-)?buf/.test(c)?'#e8970a':/over/.test(c)?(fl?'#7a120c':'#e0352b'):'#23a866';
     fg=/(n-)?buf/.test(c)?'#1a1200':'#fff';l=$('ah').textContent;n=$('ap').textContent}
   B.style.background=bg;B.style.color=fg;d.getElementById('l').textContent=l;d.getElementById('t').textContent=al?'':t;d.getElementById('t').style.display=(al||!t)?'none':'';
   d.getElementById('n').textContent=n;const k=d.getElementById('k');k.textContent=$('ack').textContent;k.classList.toggle('show',al);
-  d.getElementById('q').classList.toggle('show',over&&!al&&role==='eng');d.getElementById('qs').textContent=over&&!al&&role==='eng'?$('rs').textContent:''}
+  d.getElementById('q').classList.toggle('show',over&&!al&&role==='eng');d.getElementById('qs').textContent=over&&!al&&role==='eng'?$('rs').textContent:'';
+  d.getElementById('snd').classList.toggle('show',$('sound').classList.contains('show'))}
 setInterval(drawDocPip,400);
 async function openDocPip(){dpw=await documentPictureInPicture.requestWindow({width:380,height:250});
-  const d=dpw.document;const st_=d.createElement('style');st_.textContent=DPCSS;d.head.appendChild(st_);
-  d.body.innerHTML='<div id="l"></div><div id="t"></div><div id="n"></div><button id="k">知道了</button><div id="q"><button data-m="5">+5 分</button><button data-m="10">+10 分</button><button data-m="15">+15 分</button><button data-m="help" class="h">請人員協助</button><button data-m="done" class="dn">✓ 任務完成收工</button></div><div id="qs"></div>';
+  const d=dpw.document;const fl_=d.createElement('link');fl_.rel='stylesheet';fl_.href='https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500;600;700&display=swap';d.head.appendChild(fl_);const st_=d.createElement('style');st_.textContent=DPCSS;d.head.appendChild(st_);
+  d.body.innerHTML='<div id="l"></div><div id="t"></div><div id="n"></div><button id="k">知道了</button><div id="q"><button data-m="5">+5 分</button><button data-m="10">+10 分</button><button data-m="15">+15 分</button><button data-m="help" class="h">請人員協助</button><button data-m="done" class="dn">✓ 任務完成收工</button></div><div id="qs"></div><button id="snd">點這裡啟用提醒聲音</button>';
+  d.getElementById('snd').addEventListener('click',()=>{prime();melody();setTimeout(drawDocPip,300)});
   d.getElementById('q').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
   d.getElementById('k').addEventListener('click',()=>{$('ack').click();drawDocPip()});
   dpw.addEventListener('pagehide',()=>{dpw=null;$('pip').textContent='開啟浮動小視窗（會一直浮在 Logic 上面）'});
   drawDocPip();$('pip').textContent='關閉浮動小視窗'}
 $('pip').onclick=async()=>{unlock();
-  if('documentPictureInPicture' in window){try{if(dpw){dpw.close();dpw=null;return}await openDocPip();return}catch(e){}}
+  if('documentPictureInPicture' in window){try{if(dpw){dpw.close();dpw=null;return}await openDocPip();return}catch(e){try{console.warn('docpip',e)}catch(x){}}}
   try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
     if(!pv){pv=document.createElement('video');pv.className='pipv';pv.muted=true;pv.playsInline=true;document.body.appendChild(pv);
       drawPip();pv.srcObject=pc.captureStream(4);
@@ -687,11 +736,21 @@ $('end').onclick=async()=>{if(role!=='dir')return;const b=$('end');
   const rec={client:s.client||'',main:s.main,buf:s.buf,start:s.start,end,dur:e,over,by:s.by||'',endBy:ROLE[role]};
   addRec(rec);if(!(await pub('end',{rec})))toast('結束訊號沒有同步出去，請確認網路')};
 let local=loadLocal('rt-hist',[]);if(!Array.isArray(local))local=[];
-function addRec(r){if(!r||!(+r.start))return;local=[r,...local.filter(x=>+x.start!==+r.start)].sort((a,b)=>b.end-a.end).slice(0,30);saveLocal('rt-hist',local);hist(local)}
+let histDel=new Set(loadLocal('rt-hist-del',[]));
+function addRec(r){if(!r||!(+r.start)||histDel.has(+r.start))return;local=[r,...local.filter(x=>+x.start!==+r.start)].sort((a,b)=>b.end-a.end).slice(0,30);saveLocal('rt-hist',local);hist(local)}
 function hist(list){if(!list.length){$('hist').innerHTML='<li class="empty">還沒有紀錄。按「結束並記錄」後會出現在這裡。</li>';return}
   $('hist').innerHTML=list.map(r=>{const o=r.over>0;return `<li><span class="n">${esc(r.client||'未填客戶')}</span>
   <span class="d">${esc(day(r.start))} ${esc(clk(r.start))}–${esc(clk(r.end))}・${esc(r.main)}+${esc(r.buf)} 方案・${esc(r.endBy||'')}結束</span>
-  <span class="t num ${o?'bad':'ok'}">${o?'超時 '+esc(fmt(r.over)):'準時 '+esc(fmt(r.dur))}</span></li>`}).join('')}
+  <span class="t num ${o?'bad':'ok'}">${o?'超時 '+esc(fmt(r.over)):'準時 '+esc(fmt(r.dur))}</span><button class="x" data-del="${esc(+r.start)}" aria-label="刪除這筆紀錄">刪除</button></li>`}).join('')}
+function delRecs(starts){for(const s of starts)histDel.add(+s);saveLocal('rt-hist-del',[...histDel].slice(-200));
+  local=local.filter(x=>!histDel.has(+x.start));saveLocal('rt-hist',local);hist(local)}
+let armedDel=null,armT2;
+function arm(btn,label,fn){if(armedDel===btn){clearTimeout(armT2);armedDel=null;fn();return}
+  if(armedDel){armedDel.classList.remove('arm');armedDel.textContent=armedDel.dataset.lbl}
+  btn.dataset.lbl=btn.textContent;btn.textContent=label;btn.classList.add('arm');armedDel=btn;clearTimeout(armT2);
+  armT2=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=btn.dataset.lbl;armedDel=null},4000)}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)arm(b,'確定刪除？',()=>delRecs([b.dataset.del]))});
+$('hclr').onclick=()=>{if(!local.length)return;arm($('hclr'),'確定全部清除？',()=>delRecs(local.map(x=>x.start)))};
 
 /* ---------- 同步（ntfy 推播，不需登入；總監的指令有數位簽章） ---------- */
 function syncState(ok,txt){$('dot').classList.toggle('on',ok);$('synct').textContent=txt}
