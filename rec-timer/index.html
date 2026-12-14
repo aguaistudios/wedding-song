@@ -510,6 +510,7 @@ function saveFired(){try{localStorage.setItem('rt-f-'+firedFor,JSON.stringify([.
 let current=null;
 let sayT;
 function fire(p){fired.add(p.k);saveFired();
+  if(role==='dir'&&(p.v==='buf'||p.v==='over')){dirOver(p);return}
   if(!enabled(p.v||p.k))return;
   const line=fill((vs.texts||{})[p.v||p.k]||'',st,p.n);
   const once=()=>audible(()=>{const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(line),ms)});
@@ -559,10 +560,18 @@ async function sendReq(m){if(!st)return;const help=m==='help',r={id:'r'+now(),st
 $('reqb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
 function showReq(r){current={req:r};$('ah').textContent=r.help?'錄音室請求協助':`錄音室：還需要 ${r.min} 分鐘`;
   $('ap').textContent=r.help?'請聯絡錄音室':`同意後，收工時間延後 ${r.min} 分鐘`;$('ack').textContent=r.help?'知道了':'同意延長';
-  $('ack2').style.display=r.help?'none':'';$('alarm').className='alarm show n-note';
+  $('ack2').textContent='請收工';$('ack2').style.display=r.help?'none':'';$('alarm').className='alarm show n-note';
   const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(r.help?'錄音室請求協助':`錄音室需要再${r.min}分鐘`,true),ms)}
 $('ack2').onclick=async()=>{clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}const p=current;current=null;$('alarm').className='alarm';$('ack2').style.display='none';
-  if(p&&p.req)await sendNote('over','提醒：請準備結束','無法延長，請盡快收工','')};
+  if(p&&p.req)await sendNote('over','提醒：請準備結束','無法延長，請盡快收工','');
+  if(p&&p.dirOver)await sendNote('over','提醒：已經超時','請盡快收工','')};
+function dirOver(p){const mins=p.v==='over'?p.n:0;
+  current={dirOver:true,k:p.k};$('ah').textContent=mins?`錄音室已超時 ${mins} 分鐘`:'錄音室已超時';
+  $('ap').textContent=`緩衝在 ${clk(st.start+(st.main+st.buf)*MIN)} 結束，錄音還沒結束`;
+  $('ack').textContent='知道了';$('ack2').textContent='傳送超時提醒';$('ack2').style.display='';$('alarm').className='alarm show over';
+  const line=mins?`注意，錄音室已經超時${mins}分鐘，還沒結束。`:'注意，錄音室已經超時，還沒結束。';
+  audible(()=>{const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(line,true),ms)});
+  try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
 let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),6000)}
 
 /* ---------- 畫面 ---------- */
