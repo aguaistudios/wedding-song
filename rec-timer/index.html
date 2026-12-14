@@ -606,7 +606,7 @@ function showNote(n){seenNote=n.id;try{localStorage.setItem('rt-note',n.id)}catc
 /* ---------- 超時後：錄音室請求延長／協助 ---------- */
 let seenReq=new Set(loadLocal('rt-req',[]));
 let reqLock=0;
-async function sendReq(m){if(!st||now()<reqLock)return;reqLock=now()+4000;const help=m==='help',done=m==='done',r={id:'r'+now(),start:st.start,at:now(),help,done,min:(help||done)?0:+m};
+async function sendReq(m){if(!st)return;if(m!=='done'&&m!=='help'){if(now()<reqLock)return;reqLock=now()+4000}const help=m==='help',done=m==='done',r={id:'r'+now(),start:st.start,at:now(),help,done,min:(help||done)?0:+m};
   $('rs').textContent=done?'收工中…':help?'已請人員協助，請稍候…':`延長 ${m} 分鐘中…`;
   if(!(await pub('req',r)))$('rs').textContent='沒有送出去，請再按一次';}
 $('reqb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
@@ -646,7 +646,7 @@ function tick(){if(!st)return;const e=now()-st.start,M=st.main*MIN,B=st.buf*MIN;
   else if(e<M+B)phase('buf','緩衝時間',fmt(M+B-e),'緩衝剩餘・請準備收工');
   else phase('over','您已超時','+'+fmt(e-M-B),`總共 ${fmt(e)}・請停止錄音`);
   $('msg').textContent=stageMsg(st,e);
-  $('nextt').textContent=e<M?(B?`${clk(st.start+M)} 錄音結束，進入 ${st.buf} 分緩衝`:`${clk(st.start+M)} 收工`):e<M+B?`${clk(st.start+M+B)} 收工`:'請立即收工';
+  $('nextt').textContent=e<M?(B&&role==='dir'?`${clk(st.start+M)} 錄音結束，進入 ${st.buf} 分緩衝`:`${clk(st.start+M)} 錄音結束`):e<M+B?`${clk(st.start+M+B)} 收工`:'請立即收工';
   arcs(st.main,st.buf,e);document.title=$('big').textContent+' '+$('lamp').textContent;
   if(firedFor!==st.start)loadFired(st);
   for(const p of points(st,e))if(p.at<=e&&!fired.has(p.k)){if(replaying){fired.add(p.k);saveFired();continue}fire(p);break}}
