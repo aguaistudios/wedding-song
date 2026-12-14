@@ -208,7 +208,7 @@ body.as-eng:not(.running) .engwait{display:block}
 </style>
 <section class="card send" id="send">
   <h2>傳給錄音室</h2>
-  <div class="hint" style="margin:0">按一下，錄音室的畫面和小視窗會顯示 20 秒，不會出聲。</div>
+  <div class="hint" style="margin:0">按一下，錄音室的畫面和小視窗會顯示 10 秒，不會出聲。</div>
   <div class="qb" id="qb"></div>
   <div class="nrow"><input id="note" maxlength="60" placeholder="輸入留言，例如：副歌再錄一次" aria-label="留言內容"><button id="nsend">送出</button></div>
   <p class="nstat" id="nstat">還沒有傳送提醒。</p>
@@ -597,10 +597,10 @@ function noteStat(){const el=$('nstat');if(!el)return;if(!lastNote){el.textConte
   if(a&&a.id===lastNote.id){el.textContent=`${name}：錄音室已在 ${clk(+a.at)} 看到`;el.className='nstat ok'}
   else{el.textContent=`${name}：${clk(lastNote.at)} 已送出…`;el.className='nstat'}}
 let noteOn=null,noteT;
-function banner(n){noteOn=n;$('nbh').textContent=n.h;$('nbt').textContent=n.t;$('nb').className='nb show c-'+n.cls;
-  clearTimeout(noteT);noteT=setTimeout(()=>{noteOn=null;$('nb').className='nb'},20000)}
+function banner(n,ms){noteOn=n;$('nbh').textContent=n.h;$('nbt').textContent=n.t;$('nb').className='nb show c-'+n.cls;
+  clearTimeout(noteT);noteT=setTimeout(()=>{noteOn=null;$('nb').className='nb'},ms||20000)}
 function showNote(n){seenNote=n.id;try{localStorage.setItem('rt-note',n.id)}catch(e){}
-  banner(n);
+  banner(n,10000);
   ackSet({note:{id:n.id,who:'錄音室',at:now()}});
   clearInterval(ring)}
 /* ---------- 超時後：錄音室請求延長／協助 ---------- */
