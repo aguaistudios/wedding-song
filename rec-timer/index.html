@@ -299,6 +299,19 @@ body.as-eng:not(.running) .engwait{display:block}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;display:none;z-index:8;max-width:92vw}
 .toast.show{display:block}
 </style>
+<style>
+.foot{order:99;margin-top:48px;text-align:center;font-size:12px;color:var(--mute);opacity:.55}
+.foot button{background:none;border:0;min-height:32px;padding:0 10px;color:inherit;font:inherit;cursor:pointer}
+.gate{display:none;margin:8px auto 0;max-width:320px;gap:8px}
+.gate.show{display:flex}
+.gate input{margin:0;min-height:40px;font-size:15px}
+.gate .go2{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.gmsg{min-height:1.2em;margin-top:4px}
+body.as-dir .foot .v{display:none}
+</style>
+<div class="foot" id="foot"><button class="v" id="ver" type="button">v1.0</button>
+  <form class="gate" id="gate" autocomplete="off"><input id="gpass" type="password" aria-label="密碼" autocomplete="off"><button class="go2" type="submit">進入</button></form>
+  <div class="gmsg" id="gmsg"></div></div>
 <div class="alarm" id="alarm" role="alertdialog" aria-labelledby="ah">
   <h2 id="ah">時間到</h2><p id="ap"></p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button id="ack">知道了</button><button id="ack2" style="display:none;background:transparent;color:inherit;border:3px solid currentColor">請收工</button></div>
@@ -826,6 +839,15 @@ function connect(){try{if(es)es.close()}catch(e){}
   es.onopen=()=>syncState(true,role==='dir'?'已連線：錄音室會即時收到':'已連線');
   es.onerror=()=>{syncState(false,'連線中斷，正在自動重新連線…');try{es.close()}catch(e){}clearTimeout(window.__rc);window.__rc=setTimeout(connect,2000)};
   es.onmessage=e=>onEvent(e.data)}
+const GATE={"salt": "ewxm0y2PwNaiYaQPcutznA==", "iv": "7QNdMIlJbAYurGPd", "ct": "78BFnqcrQppFf8cQNeLPsMyFTaUjDo7nsrnGzp1huEiSgLkpGotrVXRrA+IjsTIX98rXieBJ9vJH888="};
+$('ver').onclick=()=>{$('gate').classList.toggle('show');if($('gate').classList.contains('show'))$('gpass').focus()};
+$('gate').addEventListener('submit',async e=>{e.preventDefault();const pw=$('gpass').value;if(!pw)return;$('gmsg').textContent='…';
+  try{const enc=new TextEncoder(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+    const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(GATE.salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const d=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(GATE.iv)},k,b64(GATE.ct)));
+    saveLocal('rt-dirkey',d);try{localStorage.setItem('rt-view','dir')}catch(x){}location.reload()}
+  catch(x){$('gmsg').textContent='不正確';$('gpass').value=''}});
 vs=cleanVs(loadLocal('rt-vs',null))||vs;vfill();hist(local);
 idle();engine();
 (async()=>{await initKeys();isOwnerV=!!signKey;setRole(signKey?viewPref:'eng');
