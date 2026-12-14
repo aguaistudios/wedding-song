@@ -129,11 +129,13 @@ body.as-eng.over .reqb{display:block}
 .reqb .rr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .reqb button{min-height:56px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:#fff;color:#7a120c}
 .reqb button.help{background:#ffd400;color:#111}
+.reqb button.done{display:block;width:100%;margin-top:12px;min-height:76px;font-size:28px;background:#23a866;color:#fff;box-shadow:0 0 0 4px #fff}
 .reqb .rs{margin-top:10px;font-size:15px;font-weight:600;min-height:1.4em}
 @media(max-width:600px){.reqb .rr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="reqb" id="reqb"><p>還需要多少時間？</p>
   <div class="rr"><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="15">15 分</button><button data-m="help" class="help">請人員協助</button></div>
+  <button data-m="done" class="done">✓ 任務完成收工</button>
   <div class="rs" id="rs"></div></div>
 <section class="line" aria-label="時間軸">
   <div class="g"><small>開始錄音</small><span class="num" id="l1">--:--</span></div>
@@ -557,8 +559,8 @@ function showNote(n){seenNote=n.id;try{localStorage.setItem('rt-note',n.id)}catc
 /* ---------- 超時後：錄音室請求延長／協助 ---------- */
 let seenReq=new Set(loadLocal('rt-req',[]));
 let reqLock=0;
-async function sendReq(m){if(!st||now()<reqLock)return;reqLock=now()+4000;const help=m==='help',r={id:'r'+now(),start:st.start,at:now(),help,min:help?0:+m};
-  $('rs').textContent=help?'已請人員協助，請稍候…':`延長 ${m} 分鐘中…`;
+async function sendReq(m){if(!st||now()<reqLock)return;reqLock=now()+4000;const help=m==='help',done=m==='done',r={id:'r'+now(),start:st.start,at:now(),help,done,min:(help||done)?0:+m};
+  $('rs').textContent=done?'收工中…':help?'已請人員協助，請稍候…':`延長 ${m} 分鐘中…`;
   if(!(await pub('req',r)))$('rs').textContent='沒有送出去，請再按一次';}
 $('reqb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
 function showReq(r){current={req:r};$('ah').textContent='錄音室請求協助';$('ap').textContent='請聯絡錄音室';$('ack').textContent='知道了';
@@ -640,7 +642,7 @@ function drawPip(){if(!pv)return;
   fit(st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中',450,role==='eng'?32:40,240)}
 setInterval(drawPip,500);
 let dpw=null;
-const DPCSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;transition:background .2s}#l{font-weight:700;font-size:20px}#t{font-weight:700;font-size:min(30vw,26vh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#n{font-weight:600;font-size:min(7vw,7vh)}#k{display:none;margin-top:6px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#k.show{display:block}#q{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}#q.show{display:flex}#q button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#7a120c;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#q button.h{background:#ffd400;color:#111}#qs{font-size:13px;font-weight:600}';
+const DPCSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;transition:background .2s}#l{font-weight:700;font-size:20px}#t{font-weight:700;font-size:min(30vw,26vh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#n{font-weight:600;font-size:min(7vw,7vh)}#k{display:none;margin-top:6px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#k.show{display:block}#q{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}#q.show{display:flex}#q button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#7a120c;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#q button.h{background:#ffd400;color:#111}#q button.dn{flex-basis:100%;min-height:52px;font-size:20px;background:#23a866;color:#fff}#qs{font-size:13px;font-weight:600}';
 function drawDocPip(){if(!dpw)return;const d=dpw.document,B=d.body,b=document.body.classList,over=b.contains('over'),fl=Math.floor(now()/500)%2,al=$('alarm').classList.contains('show');
   let bg=b.contains('rec')?'#23a866':b.contains('buf')?'#e8970a':over?(fl?'#7a120c':'#e0352b'):'#2a2e33',fg=b.contains('buf')?'#1a1200':'#fff',l=$('lamp').textContent,t=$('big').textContent,n=st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中';
   if(noteOn&&!al){const c=noteOn.cls;bg=c==='over'?(fl?'#7a120c':'#e0352b'):c==='buf'?'#e8970a':c==='good'?'#23a866':(fl?'#2f2490':'#5b4bd8');fg=c==='buf'?'#1a1200':'#fff';l=noteOn.h;n=noteOn.t;t=''}
@@ -652,7 +654,7 @@ function drawDocPip(){if(!dpw)return;const d=dpw.document,B=d.body,b=document.bo
 setInterval(drawDocPip,400);
 async function openDocPip(){dpw=await documentPictureInPicture.requestWindow({width:380,height:250});
   const d=dpw.document;const st_=d.createElement('style');st_.textContent=DPCSS;d.head.appendChild(st_);
-  d.body.innerHTML='<div id="l"></div><div id="t"></div><div id="n"></div><button id="k">知道了</button><div id="q"><button data-m="5">+5 分</button><button data-m="10">+10 分</button><button data-m="15">+15 分</button><button data-m="help" class="h">請人員協助</button></div><div id="qs"></div>';
+  d.body.innerHTML='<div id="l"></div><div id="t"></div><div id="n"></div><button id="k">知道了</button><div id="q"><button data-m="5">+5 分</button><button data-m="10">+10 分</button><button data-m="15">+15 分</button><button data-m="help" class="h">請人員協助</button><button data-m="done" class="dn">✓ 任務完成收工</button></div><div id="qs"></div>';
   d.getElementById('q').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
   d.getElementById('k').addEventListener('click',()=>{$('ack').click();drawDocPip()});
   dpw.addEventListener('pagehide',()=>{dpw=null;$('pip').textContent='開啟浮動小視窗（會一直浮在 Logic 上面）'});
@@ -731,6 +733,13 @@ function handle(type,d){if(!d||typeof d!=='object')return;
     noteStat()}
   else if(type==='settings')applyVs(d.vs);
   else if(type==='req'){const id=String(d.id||'').slice(0,40);if(!id||!st||num(d.start,0)!==st.start)return;
+    if(d.done){const at=num(d.at,now()),s=st,dur=at-s.start,over=Math.max(0,dur-(s.main+s.buf)*MIN),first0=!seenReq.has(id);
+      if(first0){seenReq.add(id);saveLocal('rt-req',[...seenReq].slice(-80))}
+      addRec({client:s.client||'',main:s.main,buf:s.buf,start:s.start,end:at,dur,over,by:s.by||'',endBy:'錄音室'});latestStart=s.start+1;
+      st=null;current=null;clearInterval(ring);$('alarm').className='alarm';$('ack2').style.display='none';$('rs').textContent='';idle();
+      if(now()-at<10*MIN&&first0){if(role==='dir'){banner({id:'d'+id,h:'錄音室已收工',t:`總共 ${fmt(dur)}`+(over?`，超時 ${fmt(over)}`:''),cls:'good'});const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say('錄音室已收工',true),ms)}
+        else banner({id:'d'+id,h:'辛苦了！',t:'已收工',cls:'good'})}
+      return}
     const min=!d.help&&[5,10,15].includes(+d.min)?+d.min:0,fresh=now()-num(d.at,0)<10*MIN,first=!seenReq.has(id);
     if(first){seenReq.add(id);saveLocal('rt-req',[...seenReq].slice(-80))}
     if(min){st={...st,buf:st.buf+min};if(current&&current.dirOver){current=null;clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}$('alarm').className='alarm';$('ack2').style.display='none'}const end=clk(st.start+(st.main+st.buf)*MIN);
