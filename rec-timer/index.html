@@ -649,7 +649,7 @@ function tick(){if(!st)return;const e=now()-st.start,M=st.main*MIN,B=st.buf*MIN;
   $('nextt').textContent=e<M?(B?`${clk(st.start+M)} 錄音結束，進入 ${st.buf} 分緩衝`:`${clk(st.start+M)} 收工`):e<M+B?`${clk(st.start+M+B)} 收工`:'請立即收工';
   arcs(st.main,st.buf,e);document.title=$('big').textContent+' '+$('lamp').textContent;
   if(firedFor!==st.start)loadFired(st);
-  for(const p of points(st,e))if(p.at<=e&&!fired.has(p.k)){fire(p);break}}
+  for(const p of points(st,e))if(p.at<=e&&!fired.has(p.k)){if(replaying){fired.add(p.k);saveFired();continue}fire(p);break}}
 setInterval(tick,500);
 
 /* ---------- 階段小語（錄音師和客戶都會看到，語氣溫和不催促） ---------- */
@@ -796,29 +796,30 @@ function handle(type,d){if(!d||typeof d!=='object')return;
       if(first0){seenReq.add(id);saveLocal('rt-req',[...seenReq].slice(-80))}
       addRec({client:s.client||'',main:s.main,buf:s.buf,start:s.start,end:at,dur,over,by:s.by||'',endBy:'錄音室'});latestStart=s.start+1;
       st=null;current=null;clearInterval(ring);$('alarm').className='alarm';$('ack2').style.display='none';$('rs').textContent='';idle();
-      if(now()-at<10*MIN&&first0){if(role==='dir'){banner({id:'d'+id,h:'錄音室已收工',t:`總共 ${fmt(dur)}`+(over?`，超時 ${fmt(over)}`:''),cls:'good'});const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say('錄音室已收工',true),ms)}
+      if(now()-at<10*MIN&&first0&&!replaying){if(role==='dir'){banner({id:'d'+id,h:'錄音室已收工',t:`總共 ${fmt(dur)}`+(over?`，超時 ${fmt(over)}`:''),cls:'good'});const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say('錄音室已收工',true),ms)}
         else banner({id:'d'+id,h:'辛苦了！',t:'已收工',cls:'good'})}
       return}
     const min=!d.help&&[5,10,15].includes(+d.min)?+d.min:0,fresh=now()-num(d.at,0)<10*MIN,first=!seenReq.has(id);
     if(first){seenReq.add(id);saveLocal('rt-req',[...seenReq].slice(-80))}
     if(min){st={...st,buf:st.buf+min};if(current&&current.dirOver){current=null;clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}$('alarm').className='alarm';$('ack2').style.display='none'}const end=clk(st.start+(st.main+st.buf)*MIN);
-      if(fresh&&first){if(role==='eng'){$('rs').textContent='';banner({id:'x'+id,h:`已延長 ${min} 分鐘`,t:`新的收工時間 ${end}`,cls:'buf'})}
+      if(fresh&&first&&!replaying){if(role==='eng'){$('rs').textContent='';banner({id:'x'+id,h:`已延長 ${min} 分鐘`,t:`新的收工時間 ${end}`,cls:'buf'})}
         else{banner({id:'x'+id,h:`錄音室延長了 ${min} 分鐘`,t:`新的收工時間 ${end}`,cls:'buf'});const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(`錄音室延長了${min}分鐘`,true),ms)}}}
-    else if(d.help&&role==='dir'&&fresh&&first)showReq({id,help:true})}
+    else if(d.help&&role==='dir'&&fresh&&first&&!replaying)showReq({id,help:true})}
   else if(type==='ack'){const x={};if(d.note&&d.note.id)x.note={id:String(d.note.id).slice(0,40),who:String(d.note.who||'錄音室').slice(0,10),at:num(d.note.at,0)};
     if(d.t&&d.t.start)x.t={start:num(d.t.start,0),k:String(d.t.k||'').slice(0,10),who:String(d.t.who||'錄音室').slice(0,10),at:num(d.t.at,0)};
     ackDoc={...ackDoc,...x};noteStat()}
   tick();who()}
-let queue=Promise.resolve(),offs=[],seenIds=new Set(),lastId='',latestStart=0;
+let replaying=false,queue=Promise.resolve(),offs=[],seenIds=new Set(),lastId='',latestStart=0;
 function onEvent(raw){let m;try{m=JSON.parse(raw)}catch(e){return}
   if(m.time&&(m.event==='open'||m.event==='keepalive')){offs.push(m.time*1000+500-Date.now());offs=offs.slice(-9);const s=[...offs].sort((a,b)=>a-b);
     const o=s[s.length>>1];clockOff=Math.abs(o)>1500?o:0}
   if(m.event!=='message'||!m.message)return;if(seenIds.has(m.id))return;seenIds.add(m.id);lastId=m.id;
+  const old=m.time*1000<Date.now()+clockOff-20000;
   queue=queue.then(async()=>{let w;try{w=JSON.parse(m.message)}catch(e){return}if(!w||typeof w.p!=='string')return;
     let p;try{p=JSON.parse(w.p)}catch(e){return}if(!p||typeof p.type!=='string')return;
     if(p.type!=='ack'&&p.type!=='req'){if(!verifyKey||typeof w.s!=='string')return;
       try{if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},verifyKey,b64u(w.s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')),new TextEncoder().encode(w.p))))return}catch(e){return}}
-    try{handle(p.type,p.data)}catch(e){}})}
+    replaying=old;try{handle(p.type,p.data)}catch(e){}replaying=false})}
 let es=null;
 function connect(){try{if(es)es.close()}catch(e){}
   es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse?since='+(lastId||'12h'));
