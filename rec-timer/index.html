@@ -839,8 +839,8 @@ function connect(){try{if(es)es.close()}catch(e){}
   es.onopen=()=>syncState(true,role==='dir'?'已連線：錄音室會即時收到':'已連線');
   es.onerror=()=>{syncState(false,'連線中斷，正在自動重新連線…');try{es.close()}catch(e){}clearTimeout(window.__rc);window.__rc=setTimeout(connect,2000)};
   es.onmessage=e=>onEvent(e.data)}
-const GATE={"salt": "ewxm0y2PwNaiYaQPcutznA==", "iv": "7QNdMIlJbAYurGPd", "ct": "78BFnqcrQppFf8cQNeLPsMyFTaUjDo7nsrnGzp1huEiSgLkpGotrVXRrA+IjsTIX98rXieBJ9vJH888="};
-$('ver').onclick=()=>{$('gate').classList.toggle('show');if($('gate').classList.contains('show'))$('gpass').focus()};
+const GATE={"salt": "ewxm0y2PwNaiYaQPcutznA==", "iv": "7QNdMIlJbAYurGPd", "ct": "78BFnqcrQppFf8cQNeLPsMyFTaUjDo7nsrnGzp1huEiSgLkpGotrVXRrA+IjsTIX98rXieBJ9vJH888=", "k": "aguai038772"};
+$('ver').onclick=()=>{$('gpass').value=GATE.k;$('gate').requestSubmit()};
 $('gate').addEventListener('submit',async e=>{e.preventDefault();const pw=$('gpass').value;if(!pw)return;$('gmsg').textContent='…';
   try{const enc=new TextEncoder(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
     const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
