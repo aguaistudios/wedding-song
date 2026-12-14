@@ -49,8 +49,8 @@ body.as-eng .top{border-bottom:3px solid var(--ink);padding-bottom:12px}
 .sound.show{display:block}
 </style>
 <header class="top">
-  <h1><span class="badge" id="badge">總監控制台</span>錄音同步計時</h1>
-  <div class="seg" id="seg" role="group" aria-label="畫面">
+  <h1><span class="badge" id="badge">錄音室</span>錄音同步計時</h1>
+  <div class="seg hide" id="seg" role="group" aria-label="畫面">
     <button id="r-dir" aria-pressed="true">總監畫面</button>
     <button id="r-eng" aria-pressed="false">錄音室畫面</button>
   </div>
@@ -121,7 +121,20 @@ body.as-eng.rec .next{color:var(--ink)}body.as-eng.buf .next{color:#b36f00}body.
 body.as-eng .pipb{margin-top:clamp(36px,12vh,110px);font-size:15px;font-weight:500;border-width:1px;color:var(--mute)}
 body.as-eng .logic{padding:6px 16px}
 </style>
-<p class="next" id="next"><small>下一步</small><span id="nextt">等待總監開始計時</span></p>
+<p class="next" id="next"><small>下一步</small><span id="nextt">等待開始計時</span></p>
+<style>
+.reqb{display:none;margin:18px auto 0;max-width:560px;text-align:center}
+body.as-eng.over .reqb{display:block}
+.reqb p{margin:0 0 8px;font-size:18px;font-weight:700}
+.reqb .rr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.reqb button{min-height:56px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:#fff;color:#7a120c}
+.reqb button.help{background:#ffd400;color:#111}
+.reqb .rs{margin-top:10px;font-size:15px;font-weight:600;min-height:1.4em}
+@media(max-width:600px){.reqb .rr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="reqb" id="reqb"><p>還需要多少時間？</p>
+  <div class="rr"><button data-m="5">5 分</button><button data-m="10">10 分</button><button data-m="15">15 分</button><button data-m="help" class="help">請人員協助</button></div>
+  <div class="rs" id="rs"></div></div>
 <section class="line" aria-label="時間軸">
   <div class="g"><small>開始錄音</small><span class="num" id="l1">--:--</span></div>
   <div class="a"><small>錄音結束 → 緩衝</small><span class="num" id="l2">--:--</span></div>
@@ -172,7 +185,7 @@ body.running .setup{display:none}body.running .run{display:flex}
   <div class="run">
     <button class="end" id="end">結束並記錄</button>
   </div>
-  <p class="engwait" id="engwait">計時由總監控制，開始後這裡會同步顯示。</p>
+  <p class="engwait" id="engwait">開始後這裡會同步顯示。</p>
   <div class="who" id="who"></div>
 </section>
 
@@ -239,6 +252,7 @@ body.as-eng:not(.running) .engwait{display:block}
   <div class="vtop">
     <label><input type="checkbox" id="von" checked> 用語音念出提醒</label>
     <label>語速 <input type="range" id="vrate" min="0.8" max="1.3" step="0.05" value="1"></label>
+    <label>聲音 <select id="vsel" style="min-height:40px;font:inherit;font-size:15px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;max-width:220px"></select></label>
     <span class="hint" id="veng" style="margin:0"></span>
   </div>
   <div id="vrows"></div>
@@ -279,7 +293,7 @@ body.as-eng:not(.running) .engwait{display:block}
 </style>
 <div class="alarm" id="alarm" role="alertdialog" aria-labelledby="ah">
   <h2 id="ah">時間到</h2><p id="ap"></p>
-  <button id="ack">知道了</button>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button id="ack">知道了</button><button id="ack2" style="display:none;background:transparent;color:inherit;border:3px solid currentColor">請收工</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -367,7 +381,7 @@ const day=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
 function setRole(r){if(isOwnerV===false)r='eng';role=r;
   if(isOwnerV!==false){viewPref=r;try{localStorage.setItem('rt-view',r)}catch(e){}}
   document.body.classList.toggle('as-dir',r==='dir');document.body.classList.toggle('as-eng',r==='eng');
-  $('badge').textContent=r==='dir'?'總監控制台':'錄音室';$('seg').classList.toggle('hide',isOwnerV===false);
+  $('badge').textContent=r==='dir'?'總監控制台':'錄音室';$('seg').classList.toggle('hide',isOwnerV!==true);
   $('r-dir').setAttribute('aria-pressed',r==='dir');$('r-eng').setAttribute('aria-pressed',r==='eng');try{noteStat()}catch(e){}try{if(!st)idle()}catch(e){}}
 $('r-dir').onclick=()=>setRole('dir');$('r-eng').onclick=()=>setRole('eng');{const v=viewPref;setRole('eng');viewPref=v;try{localStorage.setItem('rt-view',v)}catch(e){}}
 
@@ -405,7 +419,7 @@ function bell(f,when,len){if(!ready())return;const t=ac.currentTime+.05+when,out
   out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.32,t+.012);out.gain.exponentialRampToValueAtTime(.0001,t+len);out.connect(ac.destination);
   for(const[m,a]of[[1,1],[2,.35],[3,.12],[4.2,.06]]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*m;g.gain.value=a;o.connect(g).connect(out);o.start(t);o.stop(t+len+.05)}}
 function melodyWA(){[523.25,659.25,783.99,1046.5].forEach((f,i)=>bell(f,i*.42,i===3?2.2:1.6))}
-function melody(){if(mel){try{primed=true;mel.muted=false;mel.currentTime=0;const pr=mel.play();if(pr)pr.catch(melodyWA);sndUI();return 2700}catch(e){}}melodyWA();return 2700}
+function melody(){if(mel){try{primed=true;mel.muted=false;mel.currentTime=0;const pr=mel.play();if(pr)pr.catch(melodyWA);sndUI();return 3300}catch(e){}}melodyWA();return 3300}
 $('sound').onclick=()=>{prime();melody()};
 document.addEventListener('pointerdown',unlock,{passive:true});
 document.addEventListener('click',prime);document.addEventListener('touchend',prime,{passive:true});document.addEventListener('keydown',prime);
@@ -425,9 +439,15 @@ function vread(){return{on:$('von').checked,rate:+$('vrate').value||1,texts:Obje
 vfill();
 const spokenClock=t=>{const d=new Date(t),m=d.getMinutes();return d.getHours()+'點'+(m?m+'分':'整')};
 function fill(text,s,n){return String(text).replace(/\{緩衝\}/g,s?s.buf:'').replace(/\{收工\}/g,s?spokenClock(s.start+(s.main+s.buf)*MIN):'').replace(/\{超時\}/g,n||'')}
-function zhVoice(){try{const v=[...speechSynthesis.getVoices()].sort((a,b)=>(b.localService?1:0)-(a.localService?1:0));
-  return v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh[-_](HK|Hant)/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))}catch(e){return null}}
-function engine(){$('veng').textContent=zhVoice()?'聲音：這台裝置的中文語音':window.speechSynthesis?'聲音：這台裝置的語音':'這台裝置不支援語音，只會響提示音'}
+/* 語音：自動挑這台裝置最清楚的中文聲音，也可以自己選（只存在這台裝置） */
+const vScore=x=>(/zh[-_]TW/i.test(x.lang)?40:/zh[-_](HK|Hant)/i.test(x.lang)?20:/^zh/i.test(x.lang)?10:0)+(/premium|enhanced|高音質|優化|natural|neural/i.test(x.name)?15:0)+(x.localService?5:0)+(/meijia|美佳/i.test(x.name)?3:0);
+function zhList(){try{return [...speechSynthesis.getVoices()].filter(x=>/^zh/i.test(x.lang)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){return[]}}
+function zhVoice(){const L=zhList();let pick=null;try{pick=localStorage.getItem('rt-voice')}catch(e){}return L.find(x=>x.name===pick)||L[0]||null}
+function engine(){const L=zhList(),v=zhVoice(),sel=$('vsel');
+  sel.innerHTML=L.length?L.map((x,i)=>`<option value="${i}">${esc(x.name)}（${esc(x.lang)}）</option>`).join(''):'<option>這台裝置沒有中文語音</option>';
+  if(v)sel.value=String(L.indexOf(v));
+  $('veng').textContent=v?'':window.speechSynthesis?'這台裝置沒有中文語音':'這台裝置不支援語音，只會響提示音'}
+$('vsel').onchange=()=>{const v=zhList()[+$('vsel').value];if(v){try{localStorage.setItem('rt-voice',v.name)}catch(e){}}};
 try{speechSynthesis.onvoiceschanged=engine}catch(e){}
 function say(text,force,o){if((!force&&!vs.on)||!text)return;const r=o&&o.rate||vs.rate||1;
   const v=zhVoice();let done=false;
@@ -474,9 +494,9 @@ function points(s,e){const M=s.main*MIN,B=s.buf*MIN,list=[];
   if(s.main>15)list.push({k:'w10',at:M-10*MIN,major:false,t:'錄音剩 10 分鐘'});
   if(s.main>8)list.push({k:'w5',at:M-5*MIN,major:false,t:'錄音剩 5 分鐘，準備收尾'});
   list.push({k:'main',at:M,major:true,cls:'buf',h:`${s.main} 分鐘到了`,t:s.buf?`進入 ${s.buf} 分鐘緩衝（${clk(s.start+M+B)} 前要收工）`:'請準備收工'});
-  if(s.buf>7)list.push({k:'bw5',at:M+B-5*MIN,major:false,t:'緩衝剩 5 分鐘，請收工'});
-  if(s.buf)list.push({k:'buf',at:M+B,major:true,cls:'over',h:'緩衝時間也結束了',t:'現在開始算超時，請停止錄音'});
-  for(let n=1;M+B+n*5*MIN<=e;n++)list.push({k:'o'+n,v:'over',n:n*5,at:M+B+n*5*MIN,major:true,cls:'over',h:`已超時 ${n*5} 分鐘`,t:'請盡快結束錄音'});
+  if(s.buf>7)list.push({k:'bw5_'+s.buf,v:'bw5',at:M+B-5*MIN,major:false,t:'緩衝剩 5 分鐘，請收工'});
+  if(s.buf)list.push({k:'buf'+s.buf,v:'buf',at:M+B,major:true,cls:'over',h:'請完成收尾',t:'緩衝時間已結束'});
+  for(let n=1;M+B+n*5*MIN<=e;n++)list.push({k:'o'+n+'_'+s.buf,v:'over',n:n*5,at:M+B+n*5*MIN,major:true,cls:'over',h:`已超時 ${n*5} 分鐘`,t:'請盡快結束錄音'});
   return list}
 function loadFired(s){firedFor=s.start;fired=new Set();try{for(const k of JSON.parse(localStorage.getItem('rt-f-'+s.start)||'[]'))fired.add(k)}catch(e){}
   const e=now()-s.start;for(const p of points(s,e))if(p.at<e-90000)fired.add(p.k);saveFired()}
@@ -489,9 +509,11 @@ function fire(p){fired.add(p.k);saveFired();
   const once=()=>audible(()=>{const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(line),ms)});
   if(!p.major){toast(p.t);once();return}
   current=p;$('ack').textContent='知道了';$('ah').textContent=p.h;$('ap').textContent=p.t;$('alarm').className='alarm show '+(p.cls||'');
-  once();clearInterval(ring);ring=setInterval(once,vs.on&&line?15000:6000);
+  once();clearInterval(ring);
   try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}}
-$('ack').onclick=async()=>{clearInterval(ring);pending=null;lstat();clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}if(tts)tts.stop().catch(()=>{});$('alarm').className='alarm';const p=current;current=null;
+$('ack').onclick=async()=>{$('ack2').style.display='none';if(current&&current.req){const r=current.req;current=null;$('alarm').className='alarm';
+  if(!r.help&&st&&role==='dir'){st={...st,buf:st.buf+r.min};tick();toast(`已同意延長 ${r.min} 分鐘`);if(!(await pub('timer',{...st,vs})))toast('延長沒有同步出去，請確認網路')}return}
+  clearInterval(ring);pending=null;lstat();clearTimeout(sayT);try{speechSynthesis.cancel()}catch(e){}if(tts)tts.stop().catch(()=>{});$('alarm').className='alarm';const p=current;current=null;
   if(!p)return;
   if(p.note)await ackSet({note:{id:p.note,who:ROLE[role],at:now()}});
   else if(st)await ackSet({t:{start:st.start,k:p.k,who:ROLE[role],at:now()}})};
@@ -499,28 +521,39 @@ let ackDoc={};
 async function ackSet(patch){ackDoc={...ackDoc,...patch};noteStat();who();await pub('ack',patch)}
 
 /* ---------- 總監 → 錄音室 ---------- */
-const QB=[['over','超時提醒','總監提醒：已經超時','請盡快收工','總監提醒，已經超時了，請盡快收工。'],
-  ['buf','請準備收尾','總監提醒：準備收尾','請開始收尾','總監提醒，請準備收尾。'],
-  ['note','請看 LINE','總監提醒：請看 LINE','總監傳了訊息給你','總監提醒，請看一下 LINE 訊息。'],
-  ['note','請回電','總監提醒：請回電','請打電話給總監','總監提醒，請回電給總監。'],
-  ['note','休息 5 分鐘','總監提醒：休息一下','休息 5 分鐘，喝口水','總監提醒，休息五分鐘，喝口水。'],
-  ['good','做得很好！','總監說：做得很好！','繼續保持','總監說，做得很好，繼續保持！']];
+const QB=[['over','超時提醒','提醒：已經超時','請盡快收工',''],
+  ['buf','請準備收尾','提醒：準備收尾','請開始收尾',''],
+  ['note','請看 LINE','提醒：請看 LINE','有訊息傳給你',''],
+  ['note','請回電','提醒：請回電','請回電話',''],
+  ['note','休息 5 分鐘','提醒：休息一下','休息 5 分鐘，喝口水',''],
+  ['good','做得很好！','做得很好！','繼續保持','']];
 $('qb').innerHTML=QB.map((q,i)=>`<button class="k-${q[0]}" data-q="${i}">${q[1]}</button>`).join('');
 let lastNote=null,seenNote=null;try{seenNote=localStorage.getItem('rt-note')}catch(e){}
 async function sendNote(cls,hd,t,v){if(role!=='dir')return;
   const n={id:'n'+now(),cls,h:hd,t,v,at:now()};lastNote=n;noteStat();
   toast((await pub('note',n))?'已送出到錄音室':'送出失敗，請確認網路')}
 $('qb').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=QB[+b.dataset.q];sendNote(q[0],q[2],q[3],q[4])});
-$('nsend').onclick=()=>{const t=$('note').value.trim();if(!t){$('note').focus();return}sendNote('note','總監留言',t,'總監留言：'+t);$('note').value=''};
+$('nsend').onclick=()=>{const t=$('note').value.trim();if(!t){$('note').focus();return}sendNote('note','留言',t,'');$('note').value=''};
 $('note').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('nsend').click()}});
 function noteStat(){const el=$('nstat');if(!el)return;if(!lastNote){el.textContent='還沒有傳送提醒。';el.className='nstat';return}
-  const a=ackDoc.note;const name=lastNote.t&&lastNote.h==='總監留言'?`「${lastNote.t}」`:`「${lastNote.h.replace(/^總監(提醒|說)：/,'')}」`;
+  const a=ackDoc.note;const name=lastNote.t&&lastNote.h==='留言'?`「${lastNote.t}」`:`「${lastNote.h.replace(/^提醒：/,'')}」`;
   if(a&&a.id===lastNote.id){el.textContent=`${name}：${a.who||'錄音室'}已在 ${clk(+a.at)} 收到`;el.className='nstat ok'}
   else{el.textContent=`${name}：${clk(lastNote.at)} 已送出，等錄音室按「收到」…`;el.className='nstat'}}
 function showNote(n){seenNote=n.id;try{localStorage.setItem('rt-note',n.id)}catch(e){}
   current={note:n.id};$('ack').textContent='收到';$('ah').textContent=n.h;$('ap').textContent=n.t;$('alarm').className='alarm show n-'+n.cls;
-  const once=()=>audible(()=>{const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(n.v,true),ms)});
-  once();clearInterval(ring);ring=setInterval(once,15000)}
+  clearInterval(ring)}
+/* ---------- 超時後：錄音室請求延長／協助 ---------- */
+let seenReq=new Set(loadLocal('rt-req',[]));
+async function sendReq(m){if(!st)return;const help=m==='help',r={id:'r'+now(),start:st.start,at:now(),help,min:help?0:+m};
+  $('rs').textContent=help?'已請人員協助，請稍候…':`已送出：還需要 ${m} 分鐘，等待回覆…`;
+  if(!(await pub('req',r)))$('rs').textContent='沒有送出去，請再按一次';}
+$('reqb').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
+function showReq(r){current={req:r};$('ah').textContent=r.help?'錄音室請求協助':`錄音室：還需要 ${r.min} 分鐘`;
+  $('ap').textContent=r.help?'請聯絡錄音室':`同意後，收工時間延後 ${r.min} 分鐘`;$('ack').textContent=r.help?'知道了':'同意延長';
+  $('ack2').style.display=r.help?'none':'';$('alarm').className='alarm show n-note';
+  const ms=melody();clearTimeout(sayT);sayT=setTimeout(()=>say(r.help?'錄音室請求協助':`錄音室需要再${r.min}分鐘`,true),ms)}
+$('ack2').onclick=async()=>{const p=current;current=null;$('alarm').className='alarm';$('ack2').style.display='none';
+  if(p&&p.req)await sendNote('over','提醒：請準備結束','無法延長，請盡快收工','')};
 let tt;function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),6000)}
 
 /* ---------- 畫面 ---------- */
@@ -535,7 +568,7 @@ function arcs(main,buf,e){const T=main+buf||1,fm=main/T,M=main*MIN,B=buf*MIN;
 function phase(cls,lamp,big,sub){document.body.classList.remove('rec','buf','over');if(cls)document.body.classList.add(cls);
   $('lamp').textContent=lamp;$('big').textContent=big;$('sub').textContent=sub}
 function idle(){const[m,b]=chosen();document.body.classList.remove('running');phase('','待命',fmt(m*MIN),`錄音 ${m} 分＋緩衝 ${b} 分`);
-  $('cname').textContent='';$('msg').textContent='';$('nextt').textContent=role==='dir'?'選好方案，按「開始計時」':'等待總監開始計時';arcs(m,b,0);$('l1').textContent=$('l2').textContent=$('l3').textContent='--:--';
+  $('cname').textContent='';$('msg').textContent='';$('nextt').textContent=role==='dir'?'選好方案，按「開始計時」':'等待開始計時';arcs(m,b,0);$('l1').textContent=$('l2').textContent=$('l3').textContent='--:--';
   document.title='錄音同步計時'}
 function tick(){if(!st)return;const e=now()-st.start,M=st.main*MIN,B=st.buf*MIN;
   document.body.classList.add('running');$('cname').textContent=st.client||'';
@@ -586,7 +619,25 @@ function drawPip(){if(!pv)return;
   px.font='600 128px "Barlow Condensed",sans-serif';px.fillText($('big').textContent,240,170);
   fit(st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中',450,role==='eng'?32:40,240)}
 setInterval(drawPip,500);
+let dpw=null;
+const DPCSS='*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;transition:background .2s}#l{font-weight:700;font-size:20px}#t{font-weight:700;font-size:min(30vw,26vh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}#n{font-weight:600;font-size:min(7vw,7vh)}#k{display:none;margin-top:6px;min-height:52px;padding:0 34px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:22px;font-weight:800;cursor:pointer}#k.show{display:block}#q{display:none;gap:6px;margin-top:6px;flex-wrap:wrap;justify-content:center}#q.show{display:flex}#q button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#7a120c;font:inherit;font-weight:800;font-size:16px;cursor:pointer}#q button.h{background:#ffd400;color:#111}#qs{font-size:13px;font-weight:600}';
+function drawDocPip(){if(!dpw)return;const d=dpw.document,B=d.body,b=document.body.classList,over=b.contains('over'),fl=Math.floor(now()/500)%2,al=$('alarm').classList.contains('show');
+  let bg=b.contains('rec')?'#23a866':b.contains('buf')?'#e8970a':over?(fl?'#7a120c':'#e0352b'):'#2a2e33',fg=b.contains('buf')?'#1a1200':'#fff',l=$('lamp').textContent,t=$('big').textContent,n=st?(role==='eng'?'下一步：'+$('nextt').textContent:($('msg').textContent||'')):'待命中';
+  if(al){const c=$('alarm').className;bg=/n-note/.test(c)?(fl?'#2f2490':'#5b4bd8'):/n-good/.test(c)?'#23a866':/(n-)?buf/.test(c)?'#e8970a':/over/.test(c)?(fl?'#7a120c':'#e0352b'):'#23a866';
+    fg=/(n-)?buf/.test(c)?'#1a1200':'#fff';l=$('ah').textContent;n=$('ap').textContent}
+  B.style.background=bg;B.style.color=fg;d.getElementById('l').textContent=l;d.getElementById('t').textContent=al?'':t;d.getElementById('t').style.display=al?'none':'';
+  d.getElementById('n').textContent=n;const k=d.getElementById('k');k.textContent=$('ack').textContent;k.classList.toggle('show',al);
+  d.getElementById('q').classList.toggle('show',over&&!al&&role==='eng');d.getElementById('qs').textContent=over&&!al&&role==='eng'?$('rs').textContent:''}
+setInterval(drawDocPip,400);
+async function openDocPip(){dpw=await documentPictureInPicture.requestWindow({width:380,height:250});
+  const d=dpw.document;const st_=d.createElement('style');st_.textContent=DPCSS;d.head.appendChild(st_);
+  d.body.innerHTML='<div id="l"></div><div id="t"></div><div id="n"></div><button id="k">知道了</button><div id="q"><button data-m="5">+5 分</button><button data-m="10">+10 分</button><button data-m="15">+15 分</button><button data-m="help" class="h">請人員協助</button></div><div id="qs"></div>';
+  d.getElementById('q').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)sendReq(b.dataset.m)});
+  d.getElementById('k').addEventListener('click',()=>{$('ack').click();drawDocPip()});
+  dpw.addEventListener('pagehide',()=>{dpw=null;$('pip').textContent='開啟浮動小視窗（會一直浮在 Logic 上面）'});
+  drawDocPip();$('pip').textContent='關閉浮動小視窗'}
 $('pip').onclick=async()=>{unlock();
+  if('documentPictureInPicture' in window){try{if(dpw){dpw.close();dpw=null;return}await openDocPip();return}catch(e){}}
   try{if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
     if(!pv){pv=document.createElement('video');pv.className='pipv';pv.muted=true;pv.playsInline=true;document.body.appendChild(pv);
       drawPip();pv.srcObject=pc.captureStream(4);
@@ -634,7 +685,7 @@ async function initKeys(){try{verifyKey=await crypto.subtle.importKey('jwk',{...
     if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},verifyKey,sg,t)))signKey=null}catch(e){signKey=null}}
   if(signKey){saveLocal('rt-dirkey',hashKey);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}}
 async function pub(type,data){const p=JSON.stringify({type,data,at:now()});let s=null;
-  if(type!=='ack'){if(!signKey)return false;s=toB64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signKey,new TextEncoder().encode(p)))}
+  if(type!=='ack'&&type!=='req'){if(!signKey)return false;s=toB64(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signKey,new TextEncoder().encode(p)))}
   for(let i=0;i<2;i++){try{const r=await fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify({p,s})});if(r.ok)return true}catch(e){}await new Promise(r=>setTimeout(r,800))}
   return false}
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
@@ -645,34 +696,40 @@ function handle(type,d){if(!d||typeof d!=='object')return;
   if(type==='timer'){if(!(num(d.start,0)>0&&num(d.main,0)>0))return;
     const n={start:+d.start,main:Math.min(600,+d.main),buf:Math.min(120,num(d.buf,0)),client:String(d.client||'').slice(0,40),by:String(d.by||'').slice(0,10)};
     if(d.vs)applyVs(d.vs);
-    if(now()-n.start>(n.main+n.buf)*MIN+4*3600000)return;
-    const isNew=!st||st.start!==n.start;st=n;if(isNew){if(firedFor!==n.start)loadFired(n);keepAwake()}}
+    if(now()-n.start>(n.main+n.buf)*MIN+4*3600000)return;if(n.start<latestStart)return;latestStart=n.start;
+    if(d.ended)return;
+    const isNew=!st||st.start!==n.start;
+    if(!isNew&&n.buf>st.buf){const dm=n.buf-st.buf;if(current&&!current.note&&!current.req){clearInterval(ring);current=null;$('alarm').className='alarm'}if(role==='eng'){$('rs').textContent='';toast(`已延長 ${dm} 分鐘`)}}
+    st=n;if(isNew){if(firedFor!==n.start)loadFired(n);keepAwake()}}
   else if(type==='end'){const r=d.rec;if(r)addRec({client:String(r.client||'').slice(0,40),main:num(r.main,0),buf:num(r.buf,0),start:num(r.start,0),end:num(r.end,0),dur:num(r.dur,0),over:num(r.over,0),by:String(r.by||'').slice(0,10),endBy:String(r.endBy||'').slice(0,10)});
+    if(r&&+r.start>=latestStart)latestStart=+r.start+1;
     if(st&&r&&+r.start===st.start){st=null;if(!(current&&current.note)){clearInterval(ring);$('alarm').className='alarm'}idle();toast('計時已結束並記錄')}}
   else if(type==='note'){if(!d.id)return;const cls=['over','buf','good','note'].includes(d.cls)?d.cls:'note';
-    lastNote={id:String(d.id).slice(0,40),cls,h:String(d.h||'總監提醒').slice(0,30),t:String(d.t||'').slice(0,80),v:String(d.v||'').slice(0,200),at:num(d.at,0)};
+    lastNote={id:String(d.id).slice(0,40),cls,h:String(d.h||'提醒').replace(/總監/g,'').replace(/^[：:]/,'').slice(0,30),t:String(d.t||'').slice(0,80),v:String(d.v||'').slice(0,200),at:num(d.at,0)};
     if(role==='eng'&&lastNote.id!==seenNote&&now()-lastNote.at<10*MIN&&!(ackDoc.note&&ackDoc.note.id===lastNote.id))showNote(lastNote);
     noteStat()}
   else if(type==='settings')applyVs(d.vs);
+  else if(type==='req'){if(role!=='dir'||!d.id||seenReq.has(String(d.id)))return;seenReq.add(String(d.id));saveLocal('rt-req',[...seenReq].slice(-50));
+    if(now()-num(d.at,0)>10*MIN||!st||num(d.start,0)!==st.start)return;showReq({id:String(d.id).slice(0,40),min:[5,10,15].includes(+d.min)?+d.min:0,help:!!d.help})}
   else if(type==='ack'){const x={};if(d.note&&d.note.id)x.note={id:String(d.note.id).slice(0,40),who:String(d.note.who||'錄音室').slice(0,10),at:num(d.note.at,0)};
     if(d.t&&d.t.start)x.t={start:num(d.t.start,0),k:String(d.t.k||'').slice(0,10),who:String(d.t.who||'錄音室').slice(0,10),at:num(d.t.at,0)};
     ackDoc={...ackDoc,...x};noteStat()}
   tick();who()}
-let queue=Promise.resolve(),offs=[];
+let queue=Promise.resolve(),offs=[],seenIds=new Set(),lastId='',latestStart=0;
 function onEvent(raw){let m;try{m=JSON.parse(raw)}catch(e){return}
   if(m.time&&(m.event==='open'||m.event==='keepalive')){offs.push(m.time*1000+500-Date.now());offs=offs.slice(-9);const s=[...offs].sort((a,b)=>a-b);
     const o=s[s.length>>1];clockOff=Math.abs(o)>1500?o:0}
-  if(m.event!=='message'||!m.message)return;
+  if(m.event!=='message'||!m.message)return;if(seenIds.has(m.id))return;seenIds.add(m.id);lastId=m.id;
   queue=queue.then(async()=>{let w;try{w=JSON.parse(m.message)}catch(e){return}if(!w||typeof w.p!=='string')return;
     let p;try{p=JSON.parse(w.p)}catch(e){return}if(!p||typeof p.type!=='string')return;
-    if(p.type!=='ack'){if(!verifyKey||typeof w.s!=='string')return;
+    if(p.type!=='ack'&&p.type!=='req'){if(!verifyKey||typeof w.s!=='string')return;
       try{if(!(await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},verifyKey,b64u(w.s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')),new TextEncoder().encode(w.p))))return}catch(e){return}}
     try{handle(p.type,p.data)}catch(e){}})}
 let es=null;
 function connect(){try{if(es)es.close()}catch(e){}
-  es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse?since=12h');
-  es.onopen=()=>syncState(true,role==='dir'?'已連線：錄音室會即時收到':'已連線：與總監同步中');
-  es.onerror=()=>syncState(false,'連線中斷，正在自動重新連線…');
+  es=new EventSource('https://ntfy.sh/'+TOPIC+'/sse?since='+(lastId||'12h'));
+  es.onopen=()=>syncState(true,role==='dir'?'已連線：錄音室會即時收到':'已連線');
+  es.onerror=()=>{syncState(false,'連線中斷，正在自動重新連線…');try{es.close()}catch(e){}clearTimeout(window.__rc);window.__rc=setTimeout(connect,2000)};
   es.onmessage=e=>onEvent(e.data)}
 vs=cleanVs(loadLocal('rt-vs',null))||vs;vfill();hist(local);
 idle();engine();
