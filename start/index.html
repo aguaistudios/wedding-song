@@ -237,6 +237,7 @@ main{overflow-x:clip}.vid.tall .snd{top:auto;bottom:8px}.vs2 tr:last-child td{bo
 .ft .zr{border:0;background:none;color:#b97a8c;font-size:12px;min-height:44px;margin-top:6px;padding:0 14px}
 .pinb{display:grid;gap:14px;justify-items:center}#pin{width:190px;height:64px;text-align:center;font-size:32px;font-weight:900;letter-spacing:.35em;text-indent:.35em;border:2px solid var(--deep);border-radius:16px;background:#fff;color:var(--deep);-webkit-text-security:disc}#pm:empty{display:none}
 @media(prefers-reduced-motion:reduce){.bud .sure{animation:none}}
+.payl{margin:2px 0 0;background:#fff;border-radius:12px;padding:11px 10px;font-size:14px;line-height:1.65}.payl b{display:block;font-size:16px;color:#057a37}
 </style>
 <main id="app"></main>
 </div>
@@ -447,7 +448,7 @@ const sc=(p,i)=>{const o=total(p,0),n=total(p,2),op=opened(i);return `<section c
 const wrap=(i,h)=>i===hx?`<div class="vw hi"><div class="rib">總監推薦<small>內容最完整</small></div>${h.replace('</section>',plus.length?`<div class="pl"><b>${dif>0?'只多 '+N(dif)+'，就多了':'多了這些'}</b>${plus.map(x=>`<span><i class="st">★</i> ${x}</span>`).join('')}</div></section>`:'</section>')}</div>`:`<div class="vw lo"><div class="rib">預算優先</div>${h}</div>`;
 const fo=v.findIndex((p,i)=>p.pub&&opened(i)),clk=()=>ao?(ok?`<section class="clock" role="timer"><b class="hot">倒數中，時間到就回到 ${M(total(v[fo],1))}${sfx(v[fo])}</b><div class="t tm"></div><div class="pb"><i></i></div><span><b>${hm(DL)}</b> 前完成<b>諮詢、確認預訂和付款</b>，這個價格才算數</span></section>`:'<section class="clock"><b class="hot">這次的 12 小時已經結束了</b><span>到 LINE 跟顧問說一聲，問問還能怎麼幫你</span></section>'):'';
 const btn=(t,g)=>`<a class="btn line ${g?'go':''}" id="go" href="${E(url())}" target="_blank" rel="noopener">${t}</a>`;
-const safe=`<section class="safe"><h3>放心按下去，這一步不用付錢</h3>${steps([['LINE 諮詢','確認內容'],['收到合約','慢慢看清楚'],['確認合約','沒問題再往下'],['才付款','這時才付錢']])}<p>合約確認沒問題，我們才會提供付款的方式。</p></section>`;
+const safe=`<section class="safe"><h3>放心按下去，這一步不用付錢</h3>${steps([['LINE 諮詢','確認內容'],['收到合約','慢慢看清楚'],['確認合約','沒問題再往下'],['才付款','這時才付錢']])}<p class="payl"><b>先聊聊就好，合約確認後才談付款</b>到時候匯款、刷卡都可以，想分期也很歡迎，<br>顧問會陪你找最輕鬆的方式。</p></section>`;
  const end=`<section class="fin"><h3>還沒準備好，也沒關係</h3><button class="fb" data-a="img"><b>把方案存成圖片</b><span>${S.cat==='love'?'留著慢慢看，或傳給朋友討論':'留著慢慢看，或傳給家人討論'}</span></button><button class="fb" data-a="bye"><b>我想再思考一下</b><span>先不決定，也可以幫你保留別的方案</span></button></section>
 <footer class="ft"><p>每一首歌，都是從一次聊天開始的。</p><b>見怪不怪音樂</b><span>付款前會先給你合約，確認後才開始製作。</span><button class="btn rmx" data-a="remix">重新搭配我的方案</button><button class="link" data-a="reset">重新開始</button><button class="zr" data-a="pin">回到初始，重新計算</button></footer>
 <div class="stick" id="stick" hidden><span>${ao&&ok?'優惠剩 <b class="tm2"></b>':any?'12 小時限定優惠':'方案已準備好'}</span><a class="btn" href="${E(url())}" target="_blank" rel="noopener">${any?'綁定 LINE 領取':'到 LINE 預約'}</a></div>`;
