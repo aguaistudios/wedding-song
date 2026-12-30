@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://i.ytimg.com/vi/0RrnPqFl9QM/hqdefault.jpg">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<!-- 上線前：在這裡貼 Meta 像素，才能追蹤瀏覽並再行銷 -->
+<link rel="prefetch" href="start/">
 <style>
   :root {
     --pink: #eeadba;
@@ -342,7 +342,7 @@
   }
   .review figcaption { font-size: 13px; color: var(--ink-soft); }
   .swipe { margin: 0 4px; font-size: 13px; color: var(--ink-soft); }
-  .line-btn {
+  .go-btn {
     display: block;
     margin-top: 16px;
     padding: 15px 14px;
@@ -357,7 +357,7 @@
     text-decoration: none;
     letter-spacing: .04em;
   }
-  .line-btn.dark { background: var(--feature); color: var(--feature-ink); margin: 14px 0 8px; }
+  .go-btn.dark { background: var(--feature); color: var(--feature-ink); margin: 14px 0 8px; }
 
   /* 斷行：標點之間的句子盡量不拆開 */
   .c { display: inline-block; text-wrap: balance; }
@@ -385,7 +385,7 @@
   .end .card { padding: 28px 20px 22px; background: var(--card); box-shadow: var(--shadow); border-color: var(--line); }
   .end h2 { font-size: 22px; line-height: 1.5; margin: 0; }
   .end p { color: var(--ink); margin: 12px 0 0; font-size: 15px; line-height: 1.8; }
-  .end .line-btn { margin-top: 20px; }
+  .end .go-btn { margin-top: 20px; }
   .end p.fine { color: var(--ink-soft); font-size: 13px; line-height: 1.7; margin: 10px 0 0; }
   .end p.fine + p.fine { margin-top: 2px; }
   .ig-link {
@@ -538,9 +538,6 @@
   .faq details p { color: inherit; opacity: .82; }
   .faq details:nth-child(2) summary::before, .faq details:nth-child(2) summary::after { background: #fbf6f4; }
 
-  /* 綠色 LINE 按鈕 */
-  .btn.btn-line { background: #06C755; color: #fff; border-color: #06C755; font-weight: 600; }
-  .end a[data-event="line_end"] { background: #06C755; color: #fff; border-color: #06C755; font-weight: 600; }
   @media (prefers-reduced-motion: reduce) {
     ol.steps li, ol.steps li.now { transform: none; transition: none; }
     #fit-result.pop { animation: none; }
@@ -751,15 +748,13 @@
   .safe ul { list-style: none; margin: 0; padding: 0; }
   .safe li { position: relative; padding: 3px 0 3px 20px; font-size: 14px; line-height: 1.6; }
   .safe li::before { content: "✓"; position: absolute; left: 0; color: #ef87a6; font-weight: 700; }
-  .quick .quick-line { margin-top: 8px; background: #06C755; color: #fff; }
   .p-quote { margin: 0 14px 18px; padding: 16px 14px; border-radius: 14px; background: var(--tint); text-align: center; }
   .p-quote .q-title { margin: 0; font-size: 20px; font-weight: 700; }
   .p-quote .q-sub { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); }
-  .p-quote .q-line { margin-top: 12px; background: #06C755; color: #fff; }
   .product .p-list { margin-bottom: 14px; }
   .hero-cta { margin: 18px 0 0; text-align: center; }
   .hero-price { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.7; }
-  .hero .hero-line { margin-top: 0; background: #06C755; color: #fff; }
+  .hero .go-btn { margin-top: 0; }
 
   /* v17 電影感 */
   :root, :root:not([data-theme="light"]) {
@@ -800,9 +795,13 @@
   .jump-btn { display: flex; align-items: center; gap: 4px; padding: 9px 12px; border-radius: 999px; background: #06C755; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
   .jump-btn span { font-size: 14px; }
   .quick { margin-bottom: 4px; }
-  .end a[data-event="line_end"] span { display: block; }
-  .end-btn-1 { font-size: 18px; font-weight: 700; }
-  .end-btn-2 { font-size: 14px; font-weight: 500; opacity: .92; }
+  /* v19 往試算頁的按鈕 */
+  .go-btn, .jump-btn { background: #ef87a6 !important; color: #1a0f13 !important; }
+  .go-btn span { display: block; }
+  .end .go-btn { background: #fff !important; box-shadow: 0 8px 22px rgba(60, 10, 30, .28); }
+  .more-demo { margin: 14px 0 0; text-align: center; }
+  .go-1 { font-size: 18px; font-weight: 700; }
+  .go-2 { font-size: 14px; font-weight: 500; opacity: .92; }
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -825,7 +824,7 @@ fbq('track','PageView');
     <h1><span class="ln" style="--i:0">留下感動的方式很多種，</span><span class="ln" style="--i:1">你想過用一首歌嗎？</span></h1>
     <p class="sub"><span class="ln" style="--i:2"><span class="c">不是套公式，</span><span class="c">是音樂製作人一對一聽你說故事，</span><span class="c">親手把你想說的話寫成一首歌。</span></span><span class="ln" style="--i:3"><strong><span class="c">這首歌，</span><span class="c">你們會懂，一輩子。</span></strong></span></p>
     <div class="hero-cta">
-      <a class="line-btn hero-line" href="https://line.me/R/oaMessage/%40ctd0626y/?%E6%88%91%E6%83%B3%E5%95%8F%E5%A9%9A%E7%A6%AE%E6%AD%8C%E5%A0%B1%E5%83%B9" data-event="line_hero"><span class="c">加入官方帳號，</span><span class="c">查看方案價位</span></a>
+      <a class="go-btn" href="start/" data-event="start_hero"><span class="go-1">打開自助歌曲計算機</span><span class="go-2">算價格、看作品範例，大約 3 分鐘</span></a>
     </div>
     <div class="proof">
       <div><b>2015</b>台灣最早做<br>客製化歌曲的團隊</div>
@@ -856,7 +855,7 @@ fbq('track','PageView');
   </div>
 
   <div class="quick">
-    <a class="quick-price" href="#product"><span class="c">想知道方案價位？</span><span class="c">往下看 ↓</span></a>
+    <a class="quick-price" href="start/" data-event="start_story"><span class="c">這樣的一首歌要多少？</span><span class="c">算算看 →</span></a>
   </div>
 
 
@@ -885,7 +884,7 @@ fbq('track','PageView');
           <ul>
             <li><span class="c">一對一，</span><span class="c">聽你們的故事</span></li>
             <li><span class="c">小名、只有你們懂的梗，</span><span class="c">都寫進歌裡</span></li>
-            <li><span class="c">LINE 隨時問得到人</span></li>
+            <li><span class="c">有問題，</span><span class="c">隨時問得到人</span></li>
             <li><span class="c">先簽約，</span><span class="c">再付款</span></li>
           </ul>
         </div>
@@ -903,14 +902,14 @@ fbq('track','PageView');
         <span class="a-col"><span class="a-price">親自拍攝的 MV</span></span>
       </div>
       <div class="p-quote" id="tiers">
-        <p class="q-title">每首歌依故事量身報價</p>
-        <p class="q-sub"><span class="c">一首用心做的歌，</span><span class="c">不會只要幾百、幾千元。</span><br><span class="c">想知道實際價位？</span><span class="c">加入 LINE，</span><span class="c">就能看到完整報價參考。</span></p>
+        <p class="q-title">自助歌曲計算機</p>
+        <p class="q-sub"><span class="c">不管是婚禮，</span><span class="c">或是送家人、送朋友，</span><br><span class="c">在這裡都可以幫你計算，</span><br><span class="c">並且讓你看到</span><span class="c">你的作品會長什麼樣子唷！</span></p>
+        <a class="go-btn" href="start/" data-event="start_price"><span class="go-1">開始計算</span><span class="go-2">算價格、看作品範例，大約 3 分鐘</span></a>
       </div>
     </div>
     <div class="worth">
       <p><span class="c">花會謝、場地會拆，</span><span class="c">這首歌會一直在。</span></p>
     </div>
-    <p class="tier-cta"><a href="#end"><span class="c">快來問問看，</span><span class="c">你想給的這份心意，</span><span class="c">大概落在哪裡？</span><span class="c">👉</span></a></p>
   </section>
 
   <section id="stories" class="band band-pink" data-nav="更多作品">
@@ -937,6 +936,7 @@ fbq('track','PageView');
         </div>
       </article>
     </div>
+    <p class="more-demo"><a class="quick-price" href="start/" data-event="start_stories"><span class="c">還想看更多範例？</span><span class="c">邊看邊配方案 →</span></a></p>
   </section>
 
   <section id="reviews" class="band band-cream" data-nav="客戶怎麼說">
@@ -975,9 +975,9 @@ fbq('track','PageView');
     <div class="card steps-card">
       <p class="note"><span class="c">你不用先準備故事，</span><span class="c">也不用想好歌曲風格。</span><span class="c">一步一步跟著我們就好。</span></p>
       <ol class="steps">
-        <li><strong>回答幾個簡單問題</strong><span><span class="c">顧問會先聽你說，</span><span class="c">不用打電話</span></span></li>
-        <li><strong>找到最適合你的方案</strong><span><span class="c">說明價格，</span><span class="c">也給你聽作品範例</span></span></li>
-        <li><strong>確認細節與檔期</strong><span><span class="c">簽好正式合約，</span><span class="c">沒問題再付款</span></span></li>
+        <li><strong>打開自助歌曲計算機</strong><span><span class="c">算價格、看作品範例，</span><span class="c">大約 3 分鐘</span></span></li>
+        <li><strong>和顧問確認內容</strong><span><span class="c">有疑問都可以問，</span><span class="c">不用打電話</span></span></li>
+        <li><strong>確認檔期與合約</strong><span><span class="c">簽好正式合約，</span><span class="c">沒問題再付款</span></span></li>
         <li><strong>跟我們分享你們的故事</strong><span>跟著專屬表單回答就好</span></li>
         <li><strong>等著收到你們的歌</strong><span><span class="c">我們負責製作，</span><span class="c">每個進度都會跟你確認</span></span></li>
       </ol>
@@ -1035,17 +1035,17 @@ fbq('track','PageView');
     </div>
   </section>
 
-  <section class="end" id="end" data-nav="聊聊">
+  <section class="end" id="end" data-nav="算算看">
     <figure class="end-quote">
       <blockquote><span class="c">這首歌絕對值得！</span><span class="c">是一輩子的回憶！</span></blockquote>
       <figcaption><span class="stars" aria-label="五顆星">★★★★★</span> Google 評論</figcaption>
     </figure>
     <div class="card end-main">
       <h2>你都看到這裡了，<br>心裡一定有一個人。</h2>
-      <p><span class="c">不用想好預算，</span><span class="c">也不用準備故事，</span><br><span class="c">只要告訴我們：</span><span class="c">你想對他說什麼？</span></p>
-      <a class="line-btn" href="https://line.me/R/oaMessage/%40ctd0626y/?%E6%88%91%E6%83%B3%E5%95%8F%E5%A9%9A%E7%A6%AE%E6%AD%8C%E5%A0%B1%E5%83%B9" data-event="line_end"><span class="end-btn-1">我有興趣了解！</span><span class="end-btn-2">加入官方帳號，查看價位</span></a>
-      <p class="fine"><span class="c">不用通話，</span><span class="c">問了也不用馬上決定。</span></p>
-      <p class="fine"><span class="c">歌需要時間，</span><span class="c">越早問，</span><span class="c">選擇越多。</span></p>
+      <p><span class="c">不用想好預算，</span><span class="c">也不用準備故事，</span><br><span class="c">婚禮、送家人、送朋友，</span><span class="c">都可以算。</span></p>
+      <a class="go-btn" href="start/" data-event="start_end"><span class="go-1">打開自助歌曲計算機</span><span class="go-2">算價格、看作品範例，大約 3 分鐘</span></a>
+      <p class="fine"><span class="c">不用留電話，</span><span class="c">算完也不用馬上決定。</span></p>
+      <p class="fine"><span class="c">歌需要時間，</span><span class="c">越早開始，</span><span class="c">選擇越多。</span></p>
     </div>
     <div class="end-ig">
       <p>還想再多看看？</p>
@@ -1067,7 +1067,7 @@ fbq('track','PageView');
 <a class="totop" id="totop" href="#top" aria-label="回到開頭">↑<span>回到開頭</span></a>
 
 <div class="sticky jump">
-  <a class="jump-btn" href="#end" aria-label="跳到最下方查看方案價位">查看方案價位<span aria-hidden="true">↓</span></a>
+  <a class="jump-btn" href="start/" data-event="start_side">自助歌曲計算機<span aria-hidden="true">→</span></a>
 </div>
 
 <script>
@@ -1088,14 +1088,15 @@ fbq('track','PageView');
   function px(kind, name, data, once) {
     var key = kind + name + JSON.stringify(data || {});
     if (once && pxDone[key]) return; pxDone[key] = 1;
-    var d = {}; for (var k in pxSrc) if (pxSrc[k]) d[k] = pxSrc[k];
+    var d = { page: 'home' }; for (var k in pxSrc) if (pxSrc[k]) d[k] = pxSrc[k];
     for (var j in (data || {})) d[j] = data[j];
     try { window.fbq && fbq(kind, name, d); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest('a[href*="lin.ee"], a[href*="line.me"], a[href*="instagram.com"]');
+    var a = e.target.closest('a[data-event^="start_"], a[href*="instagram.com"]');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.href.indexOf('instagram.com') < 0) { window.__pxLead = 1; px('track', 'Lead', { content_name: a.dataset.event }, true); }
+    // 首頁只記「前往試算」；真正的 Lead 和看到價格的 ViewContent，都由 start 頁記
+    if (a.href.indexOf('instagram.com') < 0) px('trackCustom', 'StartClick', { content_name: a.dataset.event }, true);
     else px('trackCustom', 'FollowIG', { content_name: a.dataset.event }, true);
     if (!window.fbq || (a.target && a.target !== '_self')) return;
     e.preventDefault();
@@ -1206,23 +1207,6 @@ fbq('track','PageView');
     auto('#story .yt');
     auto('#stories .duo article:first-child .yt');
   })();
-  // 價格那行：跳到最後的 LINE
-  (function () {
-    var c = document.querySelector('.tier-cta a');
-    if (c) c.addEventListener('click', function () {
-      var btn = document.querySelector('.end a[data-event="line_end"]');
-      if (btn) { btn.classList.remove('flash'); void btn.offsetWidth; setTimeout(function () { btn.classList.add('flash'); }, 500); }
-    });
-    var j = document.querySelector('.jump-btn');
-    if (j) j.addEventListener('click', function (e) {
-      var btn = document.querySelector('.end a[data-event="line_end"]'); if (!btn) return;
-      e.preventDefault();
-      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      px('trackCustom', 'JumpToEnd', {}, true);
-      btn.classList.remove('flash'); void btn.offsetWidth; setTimeout(function () { btn.classList.add('flash'); }, 700);
-    });
-  })();
-
   // 勾選煩惱 → 送出 → 顯示結果並打開後續內容
   (function () {
     var list = document.getElementById('fits'), out = document.getElementById('fit-result');
@@ -1336,7 +1320,7 @@ fbq('track','PageView');
   // 目錄
   (function () {
     var btn = document.getElementById('menuBtn'), menu = document.getElementById('menu'), list = document.getElementById('menuList'), close = document.getElementById('menuClose');
-    var icons = { '開頭': '🏠', '愛情鐵人': '🎬', '適合你嗎': '🤔', '阿怪總監': '🎤', '更多作品': '🎞️', '客戶怎麼說': '💬', '流程': '🪜', '價格': '💰', '常見問題': '❓', '聊聊': '💚' };
+    var icons = { '開頭': '🏠', '愛情鐵人': '🎬', '適合你嗎': '🤔', '阿怪總監': '🎤', '更多作品': '🎞️', '客戶怎麼說': '💬', '流程': '🪜', '價格': '💰', '常見問題': '❓', '算算看': '🧮' };
     var targets = document.querySelectorAll('[data-nav]');
     targets.forEach(function (t) {
       var a = document.createElement('a'); var n = t.getAttribute('data-nav');
@@ -1369,37 +1353,29 @@ fbq('track','PageView');
       if (t.getBoundingClientRect().top < window.innerHeight * 0.7) { t.classList.add('show'); window.removeEventListener('scroll', chk); }
     }
     window.addEventListener('scroll', chk, { passive: true });
-    // 像素 ViewContent：估價區（含價位說明）至少一半在畫面上、連續停留 2 秒才算「看了價位」；快速滑過、點跳轉經過都不算
+    // 像素 ViewEstimate：估價區至少一半在畫面上、連續停留 2 秒才算；快速滑過不算
     if (!('IntersectionObserver' in window)) return;
     var timer = null;
     var io = new IntersectionObserver(function (es) {
       var en = es[0];
       if (en.isIntersecting && en.intersectionRatio >= 0.5 && document.visibilityState === 'visible') {
         if (!timer) timer = setTimeout(function () {
-          if (!window.__pxPrice) window.__pxPrice = Date.now();
-          px('track', 'ViewContent', { content_name: 'price' }, true);
+          px('trackCustom', 'ViewEstimate', {}, true);
           io.disconnect();
         }, 2000);
       } else if (timer) { clearTimeout(timer); timer = null; }
     }, { threshold: [0, 0.5] });
     io.observe(t);
   })();
-  // 像素：滑到最後、看到價格後沒按 LINE 就離開
+  // 像素：滑到最後
   (function () {
     var endCard = document.querySelector('.end-main');
     if (endCard && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) {
-        if (es[0].isIntersecting) { window.__pxEnd = 1; px('trackCustom', 'ReachEnd', {}, true); io.disconnect(); }
+        if (es[0].isIntersecting) { px('trackCustom', 'ReachEnd', {}, true); io.disconnect(); }
       }, { threshold: 0.4 });
       io.observe(endCard);
     }
-    function leave() {
-      if (!window.__pxPrice || window.__pxLead || window.__pxLeft) return;
-      window.__pxLeft = 1;
-      px('trackCustom', 'PriceExit', { seconds_after_price: Math.round((Date.now() - window.__pxPrice) / 1000), reached_end: window.__pxEnd ? 1 : 0 }, true);
-    }
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
-    window.addEventListener('pagehide', leave);
   })();
   // 像素：認真看的人（頁面在前景累積 30 秒以上，而且滑過頁面 35%）→ 給廣告最佳化用
   (function () {
@@ -1424,8 +1400,8 @@ fbq('track','PageView');
     setInterval(tick, 2000);
   })();
   // 像素：漏斗各階段（每個事件每次造訪只送一次）
-  // Engage10s 有停留 → ViewStories 看其他作品 → ViewReviews 看評價 → ViewContent 看方案（上面）
-  // → ViewSteps 看流程 → FAQOpen 點開問題 → ReachEnd 看到最後 → Lead 加 LINE
+  // Engage10s 有停留 → ViewStories 看其他作品 → ViewReviews 看評價 → ViewEstimate 看估價區（上面）
+  // → ViewSteps 看流程 → FAQOpen 點開問題 → ReachEnd 看到最後 → StartClick 前往試算（之後由 start 頁接手）
   (function () {
     var t0 = 0, last = Date.now();
     var timer = setInterval(function () {
